@@ -1,26 +1,26 @@
 #!/bin/bash
-# Trihelm installer (macOS).
+# LLM Council CLI installer (macOS).
 #
-#   From GitHub:      curl -fsSL https://raw.githubusercontent.com/hriday-patel19/trihelm/main/install.sh | bash
+#   From GitHub:      curl -fsSL https://raw.githubusercontent.com/hriday-patel19/llm-council-cli/main/install.sh | bash
 #   From a download:  bash install.sh        (run from the unzipped folder)
 #
-# It copies the app to ~/Trihelm and puts an "Trihelm" icon on your Desktop.
+# It copies the app to ~/LLM-Council-CLI and puts an "LLM Council CLI" icon on your Desktop.
 # That icon is created on your own Mac, so macOS opens it with a normal double-click.
-# Missing tools are installed the first time you open Trihelm (it asks first).
+# Missing tools are installed the first time you open LLM Council CLI (it asks first).
 
 set -e
-REPO="${TRIHELM_REPO:-hriday-patel19/trihelm}"
-BRANCH="${TRIHELM_BRANCH:-main}"
-DEST="$HOME/Trihelm"
-FILES=("Trihelm.command" "TRIHELM-RULES.md")
+REPO="${LLMCOUNCIL_REPO:-hriday-patel19/llm-council-cli}"
+BRANCH="${LLMCOUNCIL_BRANCH:-main}"
+DEST="$HOME/LLM-Council-CLI"
+FILES=("LLM-Council-CLI.command" "LLM-COUNCIL-RULES.md")
 
 main() {
-  [ "$(uname)" = "Darwin" ] || { echo "Trihelm only runs on macOS."; exit 1; }
+  [ "$(uname)" = "Darwin" ] || { echo "LLM Council CLI only runs on macOS."; exit 1; }
 
   SRC=""
   if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
     HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    [ -f "$HERE/Trihelm.command" ] && SRC="$HERE"            # running from a downloaded folder
+    [ -f "$HERE/LLM-Council-CLI.command" ] && SRC="$HERE"            # running from a downloaded folder
   fi
 
   mkdir -p "$DEST"
@@ -37,16 +37,16 @@ main() {
     for f in "${FILES[@]}"; do mv "$TMP/$f" "$DEST/$f"; done
     rmdir "$TMP"
   fi
-  chmod +x "$DEST/Trihelm.command"
+  chmod +x "$DEST/LLM-Council-CLI.command"
 
-  ICON="$HOME/Desktop/Trihelm.command"
+  ICON="$HOME/Desktop/LLM Council CLI.command"
   if [ -d "$HOME/Desktop" ]; then
-    printf '#!/bin/bash\nexec bash "$HOME/Trihelm/Trihelm.command" "$@"\n' > "$ICON"
+    printf '#!/bin/bash\nexec bash "$HOME/LLM-Council-CLI/LLM-Council-CLI.command" "$@"\n' > "$ICON"
     chmod +x "$ICON"
   fi
 
   echo
-  echo "Done. Double-click \"Trihelm\" on your Desktop to start."
+  echo "Done. Double-click \"LLM Council CLI\" on your Desktop to start."
   echo "(Installed in $DEST. To remove: delete that folder and the Desktop icon.)"
 }
 

@@ -1,10 +1,10 @@
-# Trihelm
+# LLM Council CLI
 
-*Three agents, one helm.*
+*One chairs. Two build. You ship.*
 
 **Claude Code leads. Codex and Antigravity build. You talk to one of them.**
 
-Trihelm is a single macOS Terminal window that runs three coding agents side by side with `tmux`.
+LLM Council CLI is a single macOS Terminal window that runs three coding agents side by side with `tmux`.
 Claude plans the work, pastes tasks into the other two agents, reviews what they changed, sends
 corrections, and reports back to you.
 
@@ -29,17 +29,17 @@ Antigravity.
 Open **Terminal**, paste, press Enter:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hriday-patel19/trihelm/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/hriday-patel19/llm-council-cli/main/install.sh | bash
 ```
 
-Then double-click **Trihelm** on your Desktop.
+Then double-click **LLM Council CLI** on your Desktop.
 
 Prefer to read before you run? Good idea:
 
 ```bash
-git clone https://github.com/hriday-patel19/trihelm.git
-cd trihelm
-less install.sh Trihelm.command
+git clone https://github.com/hriday-patel19/llm-council-cli.git
+cd llm-council-cli
+less install.sh LLM-Council-CLI.command
 bash install.sh
 ```
 
@@ -77,10 +77,10 @@ question waiting for you.
 ## Why three agents instead of one?
 
 Claude Code, Codex and Antigravity are each capable on their own, and for a small change **one of
-them alone is the better choice**: faster, cheaper and simpler. Trihelm is for work big enough to
+them alone is the better choice**: faster, cheaper and simpler. LLM Council CLI is for work big enough to
 benefit from a second pair of hands and an independent review.
 
-| | One agent alone | Trihelm |
+| | One agent alone | LLM Council CLI |
 |---|---|---|
 | **Who reviews the code** | The same agent that wrote it | A different model reviews the engineers' diffs |
 | **Parallel work** | Depends on the tool | Two engineers on separate files while the lead plans and reviews |
@@ -93,7 +93,7 @@ benefit from a second pair of hands and an independent review.
 
 What each setup is like on its own, and what the team adds:
 
-- **Claude Code alone:** one agent plans, writes and checks. In Trihelm, Claude spends its effort on
+- **Claude Code alone:** one agent plans, writes and checks. In LLM Council CLI, Claude spends its effort on
   planning and reviewing, and the typing happens on your other plans. Claude Code also has its own
   subagents and agent teams; those run Claude models, while this mixes three vendors.
 - **Codex alone:** one agent, one vendor's judgement. In the team, its output is checked by a
@@ -101,7 +101,7 @@ What each setup is like on its own, and what the team adds:
 - **Antigravity alone:** the same trade-off. In the team it works to a written brief with explicit
   acceptance criteria, and gets corrections when it misses them.
 - **Three terminals by hand:** possible, but you are the one copying tasks, watching three screens
-  and stopping them editing the same file. Trihelm does that part.
+  and stopping them editing the same file. LLM Council CLI does that part.
 
 These are design intentions, not benchmark results. We have not measured that the team produces
 better code than a single agent. If you measure it, please share what you find.
@@ -115,11 +115,11 @@ Read this before running it.
   backed up if you say yes.
 - Codex starts with `--approve-for-me` and Antigravity with `--mode auto`, so routine commands run
   without asking you.
-- Claude's Edit and Write tools are blocked outside `.trihelm/`. Shell commands that change files are
+- Claude's Edit and Write tools are blocked outside `.llm-council/`. Shell commands that change files are
   forbidden by its rules but **not** technically blocked.
 - Claude is pre-allowed to run tmux and a few read-only commands. Others still ask you.
-- A `.trihelm/` folder is created in your project and rebuilt at every start.
-- The installer copies the app to `~/Trihelm` and adds an icon to your Desktop.
+- A `.llm-council/` folder is created in your project and rebuilt at every start.
+- The installer copies the app to `~/LLM-Council-CLI` and adds an icon to your Desktop.
 
 AI agents run commands and change files. **Use it on projects that are committed to git or backed
 up**, and do not point it at folders with secrets you would not share with these services.
@@ -129,24 +129,24 @@ model, not a guarantee.
 
 ## Customising
 
-- `~/Trihelm/TRIHELM-RULES.md`: how Claude leads (planning, task format, review checklist, models).
-- `~/Trihelm/Trihelm.command`: layout, banners, sidebar, the watcher, how each CLI is started.
+- `~/LLM-Council-CLI/LLM-COUNCIL-RULES.md`: how Claude leads (planning, task format, review checklist, models).
+- `~/LLM-Council-CLI/LLM-Council-CLI.command`: layout, banners, sidebar, the watcher, how each CLI is started.
 
-Restart Trihelm after editing.
+Restart LLM Council CLI after editing.
 
 ## Troubleshooting
 
 | Problem | Try |
 |---|---|
 | "cannot be opened" or "damaged" | Run `bash install.sh` from Terminal instead of double-clicking |
-| A tool is "not available" after install | Close the window and open Trihelm again |
+| A tool is "not available" after install | Close the window and open LLM Council CLI again |
 | Claude says an engineer needs you | Click that pane and press the key Claude names |
 | Claude seems asleep | Type any message to it |
 | A CLI rejects an option | Update it: `claude update`, `codex update`, `agy update` |
 
 ## Uninstall
 
-Delete `~/Trihelm`, the **Trihelm** Desktop icon, and any `.trihelm/` folders in your projects. The
+Delete `~/LLM-Council-CLI`, the **LLM Council CLI** Desktop icon, and any `.llm-council/` folders in your projects. The
 CLIs, tmux and Homebrew stay installed.
 
 ## Contributing
@@ -155,6 +155,9 @@ Issues and pull requests are welcome, especially reports from a clean Mac, Intel
 measurements comparing the team with a single agent.
 
 ## License and trademarks
+
+Not related to other projects named "LLM Council", such as Andrej Karpathy's `llm-council`, where
+models answer a question and rank each other. Here the council builds code.
 
 MIT, see [LICENSE](LICENSE).
 

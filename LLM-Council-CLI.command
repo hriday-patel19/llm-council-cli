@@ -1,6 +1,6 @@
 #!/bin/bash
-# Trihelm launcher
-# Double-click (or run ./Trihelm.command [project-folder]).
+# LLM Council CLI launcher
+# Double-click (or run ./LLM-Council-CLI.command [project-folder]).
 #
 # Layout (7 panes, 4 columns; the 4th is the full-height Mission Control sidebar):
 #   ┌─ CLAUDE banner ─┬─ ANTIGRAVITY banner ─┬─ CODEX banner ─┐   small
@@ -9,7 +9,7 @@
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
-RULES_SRC="$(dirname "$SELF")/TRIHELM-RULES.md"   # the boss manual, kept in the same folder
+RULES_SRC="$(dirname "$SELF")/LLM-COUNCIL-RULES.md"   # the boss manual, kept in the same folder
 BANNER_H=13
 
 # ───────────────────────── banner mode ─────────────────────────
@@ -19,7 +19,7 @@ if [ "${1:-}" = "--banner" ]; then
   exec python3 - "$2" "$3" <<'PY'
 import os, sys, signal, shutil
 name = sys.argv[1]
-TRUE = os.environ.get('TRIHELM_TRUECOLOR') == '1'      # 24-bit colour if the terminal supports it
+TRUE = os.environ.get('LLMCOUNCIL_TRUECOLOR') == '1'      # 24-bit colour if the terminal supports it
 
 # ── Shadowed block letters (Claude Code logo style) ──
 SH = {
@@ -234,14 +234,14 @@ fi
 
 # ───────────────────────── sidebar mode ─────────────────────────
 # "Mission Control": the full-height 4th column. Read-only, refreshes every 2 s,
-# costs no AI tokens. Reads only: each pane's visible screen, .trihelm/STATUS.md,
-# .trihelm/break_until and the git branch. It never scans project files.
+# costs no AI tokens. Reads only: each pane's visible screen, .llm-council/STATUS.md,
+# .llm-council/break_until and the git branch. It never scans project files.
 if [ "${1:-}" = "--sidebar" ]; then
   exec python3 - "$2" "$3" <<'PY'
 import os, sys, re, time, signal, shutil, subprocess, hashlib
 SES, DIR = sys.argv[1], sys.argv[2]
-AT = os.path.join(DIR, '.trihelm')
-TRUE = os.environ.get('TRIHELM_TRUECOLOR') == '1'
+AT = os.path.join(DIR, '.llm-council')
+TRUE = os.environ.get('LLMCOUNCIL_TRUECOLOR') == '1'
 def rgb(h): return tuple(int(h[i:i+2], 16) for i in (1, 3, 5))
 def to256(c):
     lv = [0, 95, 135, 175, 215, 255]; q = [min(range(6), key=lambda k: abs(lv[k] - v)) for v in c]
@@ -461,8 +461,8 @@ fi
 pause_exit() { echo; echo "$1"; echo "Press Enter to close."; read -r; exit 1; }
 
 # ───────────── first-run setup: install what's missing, then sign in ─────────────
-[ "$(uname)" = "Darwin" ] || pause_exit "Trihelm only runs on macOS."
-[ -f "$RULES_SRC" ] || pause_exit "TRIHELM-RULES.md must be in the same folder as this launcher: $(dirname "$SELF")"
+[ "$(uname)" = "Darwin" ] || pause_exit "LLM Council CLI only runs on macOS."
+[ -f "$RULES_SRC" ] || pause_exit "LLM-COUNCIL-RULES.md must be in the same folder as this launcher: $(dirname "$SELF")"
 
 have() { command -v "$1" >/dev/null 2>&1; }
 have_python() {            # /usr/bin/python3 is only a stub until Apple's developer tools are installed
@@ -482,7 +482,7 @@ have agy    || NEED+=(agy)
 
 if [ ${#NEED[@]} -gt 0 ]; then
   echo
-  echo "Some things Trihelm needs are not installed yet. This will install, from their official sources:"
+  echo "Some things LLM Council CLI needs are not installed yet. This will install, from their official sources:"
   for n in "${NEED[@]}"; do
     case $n in
       python) echo "  - Apple's developer tools (for Python)       xcode-select --install" ;;
@@ -519,9 +519,9 @@ if [ ${#NEED[@]} -gt 0 ]; then
 fi
 
 for c in tmux claude codex agy; do
-  have "$c" || pause_exit "'$c' is still not available. Close this window and open Trihelm again; if it repeats, install $c by hand."
+  have "$c" || pause_exit "'$c' is still not available. Close this window and open LLM Council CLI again; if it repeats, install $c by hand."
 done
-have_python || pause_exit "Python is still not available. Finish installing Apple's developer tools, then open Trihelm again."
+have_python || pause_exit "Python is still not available. Finish installing Apple's developer tools, then open LLM Council CLI again."
 
 # Older versions lack options this launcher uses: update them.
 codex --help 2>/dev/null | grep -q -- '--approve-for-me' || { echo "Updating Codex..."; codex update; }
@@ -529,15 +529,15 @@ claude --help 2>/dev/null | grep -q -- '--autocompact'   || { echo "Updating Cla
 
 # Sign in (each opens your browser; you log in with your own paid account). Skipped if already signed in.
 claude auth status >/dev/null 2>&1 || { echo; echo "== Sign in to Claude";  claude auth login; }
-claude auth status >/dev/null 2>&1 || pause_exit "Claude is not signed in yet. Open Trihelm again to retry."
+claude auth status >/dev/null 2>&1 || pause_exit "Claude is not signed in yet. Open LLM Council CLI again to retry."
 codex login status >/dev/null 2>&1 || { echo; echo "== Sign in to Codex";   codex login; }
-codex login status >/dev/null 2>&1 || pause_exit "Codex is not signed in yet. Open Trihelm again to retry."
+codex login status >/dev/null 2>&1 || pause_exit "Codex is not signed in yet. Open LLM Council CLI again to retry."
 # Antigravity has no sign-in check: on its first run it asks you to log in inside its own pane.
 
 # Project folder: argument, or pick one in a Finder dialog.
 DIR="${1:-}"
 if [ -z "$DIR" ]; then
-  DIR=$(osascript -e 'POSIX path of (choose folder with prompt "Pick the project folder for the Trihelm team")' 2>/dev/null)
+  DIR=$(osascript -e 'POSIX path of (choose folder with prompt "Pick the project folder for the council")' 2>/dev/null)
 fi
 [ -z "$DIR" ] && { echo "No folder chosen."; exit 0; }
 DIR="${DIR%/}"
@@ -547,7 +547,7 @@ cd "$DIR" || pause_exit "Can't open folder: $DIR"
 #  - FIRST LAUNCH ONLY: ASK whether to also trust the whole home folder ($HOME = /Users/<name>)
 #    in Claude Code, Codex and Antigravity (settings are backed up first). Never asked again.
 #  - EVERY LAUNCH: also trust the exact project folder picked (some CLIs only honour exact folders).
-MARK="$HOME/.config/trihelm/home-trusted"
+MARK="$HOME/.config/llm-council/home-trusted"
 TRUST_DIRS=("$DIR")
 if [ ! -f "$MARK" ]; then
   echo
@@ -560,7 +560,7 @@ if [ ! -f "$MARK" ]; then
       TRUST_DIRS+=("$HOME")
       ts=$(date +%Y%m%d%H%M%S)
       for f in "$HOME/.claude.json" "$HOME/.codex/config.toml" "$HOME/.gemini/antigravity-cli/settings.json"; do
-        [ -f "$f" ] && cp "$f" "$f.before-trihelm-$ts"      # backup before the change
+        [ -f "$f" ] && cp "$f" "$f.before-llm-council-$ts"      # backup before the change
       done ;;
   esac
 fi
@@ -596,19 +596,19 @@ except Exception: pass
 PY
 if [ ! -f "$MARK" ]; then mkdir -p "$(dirname "$MARK")" && date > "$MARK"; fi
 
-# Silently clear leftovers: any team with no open window, any old-style "trihelm"
+# Silently clear leftovers: any team with no open window, any old-style "llmcouncil"
 # session, and any team already using this folder. No questions asked.
-tmux list-sessions -F '#{session_name}|#{@trihelm_dir}|#{session_attached}' 2>/dev/null \
-  | awk -F'|' -v d="$DIR" '$1 == "trihelm" || $2 == d || ($1 ~ /^th-/ && $3 == 0) {print $1}' \
+tmux list-sessions -F '#{session_name}|#{@llmcouncil_dir}|#{session_attached}' 2>/dev/null \
+  | awk -F'|' -v d="$DIR" '$1 == "llmcouncil" || $2 == d || ($1 ~ /^lc-/ && $3 == 0) {print $1}' \
   | while IFS= read -r s; do tmux kill-session -t "$s" 2>/dev/null; done
 
-# Unique session name per run: th-<project>-<time>
-SESSION="th-$(basename "$DIR" | tr -cs 'A-Za-z0-9' '-' | sed 's/-*$//')-$(date +%H%M%S)"
+# Unique session name per run: lc-<project>-<time>
+SESSION="lc-$(basename "$DIR" | tr -cs 'A-Za-z0-9' '-' | sed 's/-*$//')-$(date +%H%M%S)"
 
-# Fresh .trihelm/ every launch: it only holds a few helper files (no tasks, reports, logs or archive).
+# Fresh .llm-council/ every launch: it only holds a few helper files (no tasks, reports, logs or archive).
 # Tasks and reports go straight through the engineers' chat boxes.
-rm -rf .trihelm
-mkdir -p .trihelm
+rm -rf .llm-council
+mkdir -p .llm-council
 
 # Make the Terminal window as big as the screen allows (3 columns need width).
 printf '\033[3;0;0t\033[8;200;500t'
@@ -625,14 +625,14 @@ AGY_PANE=$(tmux split-window -h -l 66% -t "$CLAUDE_PANE" -c "$DIR" -P -F '#{pane
 CODEX_PANE=$(tmux split-window -h -l 50% -t "$AGY_PANE" -c "$DIR" -P -F '#{pane_id}')
 
 # Small banner pane above each big one
-CLAUDE_BANNER=$(tmux split-window -v -b -l "$BANNER_H" -t "$CLAUDE_PANE" -c "$DIR" -P -F '#{pane_id}' "TRIHELM_TRUECOLOR=$TC bash '$SELF' --banner claude '$DIR'")
-AGY_BANNER=$(tmux split-window -v -b -l "$BANNER_H" -t "$AGY_PANE" -c "$DIR" -P -F '#{pane_id}' "TRIHELM_TRUECOLOR=$TC bash '$SELF' --banner agy '$DIR'")
-CODEX_BANNER=$(tmux split-window -v -b -l "$BANNER_H" -t "$CODEX_PANE" -c "$DIR" -P -F '#{pane_id}' "TRIHELM_TRUECOLOR=$TC bash '$SELF' --banner codex '$DIR'")
+CLAUDE_BANNER=$(tmux split-window -v -b -l "$BANNER_H" -t "$CLAUDE_PANE" -c "$DIR" -P -F '#{pane_id}' "LLMCOUNCIL_TRUECOLOR=$TC bash '$SELF' --banner claude '$DIR'")
+AGY_BANNER=$(tmux split-window -v -b -l "$BANNER_H" -t "$AGY_PANE" -c "$DIR" -P -F '#{pane_id}' "LLMCOUNCIL_TRUECOLOR=$TC bash '$SELF' --banner agy '$DIR'")
+CODEX_BANNER=$(tmux split-window -v -b -l "$BANNER_H" -t "$CODEX_PANE" -c "$DIR" -P -F '#{pane_id}' "LLMCOUNCIL_TRUECOLOR=$TC bash '$SELF' --banner codex '$DIR'")
 
 # 4th column: Mission Control sidebar, full height (no banner), far right
-SIDEBAR_PANE=$(tmux split-window -h -f -l 36 -t "$CODEX_PANE" -c "$DIR" -P -F '#{pane_id}' "TRIHELM_TRUECOLOR=$TC bash '$SELF' --sidebar '$SESSION' '$DIR'")
+SIDEBAR_PANE=$(tmux split-window -h -f -l 36 -t "$CODEX_PANE" -c "$DIR" -P -F '#{pane_id}' "LLMCOUNCIL_TRUECOLOR=$TC bash '$SELF' --sidebar '$SESSION' '$DIR'")
 
-cat > .trihelm/panes.env <<EOF
+cat > .llm-council/panes.env <<EOF
 CLAUDE_PANE='$CLAUDE_PANE'
 AGY_PANE='$AGY_PANE'
 CODEX_PANE='$CODEX_PANE'
@@ -642,7 +642,7 @@ CODEX_BANNER='$CODEX_BANNER'
 SIDEBAR_PANE='$SIDEBAR_PANE'
 EOF
 
-tmux set -t "$SESSION" @trihelm_dir "$DIR"     # marks which folder this team works in
+tmux set -t "$SESSION" @llmcouncil_dir "$DIR"     # marks which folder this team works in
 tmux set -t "$SESSION" mouse on
 tmux set -t "$SESSION" default-terminal "tmux-256color"
 [ "$TC" = 1 ] && tmux set -as terminal-features ",*:RGB"
@@ -663,7 +663,7 @@ tmux set-hook -w -t "$SESSION" window-resized "$FIT"
 tmux set -t "$SESSION" status off      # no green status bar at the bottom
 
 # The watch script Claude uses for its 4-minute breaks (see section 8 of the rules).
-cat > .trihelm/watch.sh <<'WATCH_EOF'
+cat > .llm-council/watch.sh <<'WATCH_EOF'
 #!/bin/bash
 # Run by wake.sh (Claude's Stop hook). It only READS panes; it never types anything.
 # Usage: bash watch.sh [seconds]
@@ -676,13 +676,13 @@ cat > .trihelm/watch.sh <<'WATCH_EOF'
 # It does NOT wake Claude just because time passed: only the safety cap (default 30 min) does that.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 cd "$(dirname "$0")/.." || exit 1
-. .trihelm/panes.env
+. .llm-council/panes.env
 LIMIT=${1:-1800}; START=$(date +%s); STOP_AFTER=75; NOSTART_AFTER=120
-echo $((START + LIMIT)) > .trihelm/break_until            # shown as a countdown in Mission Control
+echo $((START + LIMIT)) > .llm-council/break_until            # shown as a countdown in Mission Control
 MYEND=$((START + LIMIT))
 cleanup() {                                                   # only remove files that still belong to THIS break
-  [ "$(cat .trihelm/break_until 2>/dev/null)" = "$MYEND" ] && rm -f .trihelm/break_until
-  [ "$(cat .trihelm/watch.pid 2>/dev/null)" = "$$" ] && rm -f .trihelm/watch.pid
+  [ "$(cat .llm-council/break_until 2>/dev/null)" = "$MYEND" ] && rm -f .llm-council/break_until
+  [ "$(cat .llm-council/watch.pid 2>/dev/null)" = "$$" ] && rm -f .llm-council/watch.pid
 }
 trap cleanup EXIT
 trap 'pkill -P $$ 2>/dev/null; exit 0' TERM INT          # a new break replaces this one completely
@@ -735,33 +735,33 @@ done
 
 run_watch
 WATCH_EOF
-chmod +x .trihelm/watch.sh
+chmod +x .llm-council/watch.sh
 # break.sh only asks for a break. wake.sh is Claude's Stop hook (asyncRewake): it runs in the
 # background when Claude ends its turn, and exit code 2 wakes Claude with the message. Nothing is ever
 # typed into Claude's input box, so the user's typing can't collide with it.
-cat > .trihelm/break.sh <<'BREAK_EOF'
+cat > .llm-council/break.sh <<'BREAK_EOF'
 #!/bin/bash
 touch "$(dirname "$0")/break_requested"
 echo "Break set. END YOUR TURN NOW; you are woken automatically when an engineer needs you."
 BREAK_EOF
-cat > .trihelm/wake.sh <<'WAKE_EOF'
+cat > .llm-council/wake.sh <<'WAKE_EOF'
 #!/bin/bash
 cd "$(dirname "$0")/.." || exit 0
-[ -f .trihelm/break_requested ] || exit 0                 # no break asked for: do nothing
-rm -f .trihelm/break_requested
-W="$PWD/.trihelm/watch.sh"
+[ -f .llm-council/break_requested ] || exit 0                 # no break asked for: do nothing
+rm -f .llm-council/break_requested
+W="$PWD/.llm-council/watch.sh"
 pkill -9 -f "$W" 2>/dev/null; sleep 0.3                    # only one watcher at a time
 OUT=$(bash "$W" 1800) || exit 0                            # replaced or window closed: stay quiet
 [ -n "$OUT" ] || exit 0
-printf '%s\n' "$OUT" > .trihelm/last_wake.txt
+printf '%s\n' "$OUT" > .llm-council/last_wake.txt
 printf '[break] %s\n' "$OUT" >&2
 exit 2                                                     # exit 2 = wake Claude
 WAKE_EOF
-chmod +x .trihelm/break.sh .trihelm/wake.sh
+chmod +x .llm-council/break.sh .llm-council/wake.sh
 
-# Hard lock: Claude (the boss) may only edit files inside .trihelm/ (plus .gitignore).
+# Hard lock: Claude (the boss) may only edit files inside .llm-council/ (plus .gitignore).
 # Claude Code runs this before every Edit/Write; exit code 2 refuses the edit and tells Claude why.
-cat > .trihelm/guard.sh <<'GUARD_EOF'
+cat > .llm-council/guard.sh <<'GUARD_EOF'
 #!/bin/bash
 python3 -I -c '
 import json, os, sys
@@ -774,22 +774,22 @@ for p in paths:
     full = os.path.realpath(p if os.path.isabs(p) else os.path.join(d.get("cwd") or root, p))
     if full == team or full.startswith(team + os.sep) or full == os.path.join(root, ".gitignore"):
         continue
-    sys.stderr.write("BLOCKED by the Trihelm team rules: you are the BOSS and never edit project files (" + p + "). "
+    sys.stderr.write("BLOCKED by the council rules: you are the BOSS and never edit project files (" + p + "). "
                      "Send it to Codex or Antigravity as a task in their chat instead.\n")
     sys.exit(2)
 ' "$(cd "$(dirname "$0")" && pwd)"
 GUARD_EOF
-chmod +x .trihelm/guard.sh
-cat > .trihelm/claude-settings.json <<SETTINGS_EOF
+chmod +x .llm-council/guard.sh
+cat > .llm-council/claude-settings.json <<SETTINGS_EOF
 {"hooks": {"PreToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit",
-  "hooks": [{"type": "command", "command": "bash '$DIR/.trihelm/guard.sh'"}]}],
-  "Stop": [{"hooks": [{"type": "command", "command": "bash '$DIR/.trihelm/wake.sh'", "asyncRewake": true, "timeout": 7200}]}]}}
+  "hooks": [{"type": "command", "command": "bash '$DIR/.llm-council/guard.sh'"}]}],
+  "Stop": [{"hooks": [{"type": "command", "command": "bash '$DIR/.llm-council/wake.sh'", "asyncRewake": true, "timeout": 7200}]}]}}
 SETTINGS_EOF
 
 
 # Engineer rules: pasted into both engineers' chats by Claude at startup with tmux load-buffer
 # (Claude never reads this file, which keeps it out of Claude's context and saves tokens).
-cat > .trihelm/engineer-rules.md <<'TRIHELM_ENG_EOF'
+cat > .llm-council/engineer-rules.md <<'LLMCOUNCIL_ENG_EOF'
 # ENGINEER RULES — mandatory for this whole session
 
 You are an ENGINEER on a 3-agent team.
@@ -860,15 +860,15 @@ You are an ENGINEER on a 3-agent team.
 If Claude sends a correction (like T01b), fix EVERY numbered issue exactly as described, reply with a new report, and end with DONE T01b.
 
 Read these rules now and follow them for this whole session. Do not start any work. Reply only with the word READY.
-TRIHELM_ENG_EOF
+LLMCOUNCIL_ENG_EOF
 
 # Kickoff prompt for Claude: short. The full manual is in Claude's system prompt (sent once, cached),
 # so it is NOT repeated here; repeating it would double the tokens of every single step.
-cat > .trihelm/kickoff.txt <<EOF
-You are the BOSS (planner, reviewer, QA lead) of the Trihelm team running in tmux. You never write code.
+cat > .llm-council/kickoff.txt <<EOF
+You are the BOSS (planner, reviewer, QA lead) of the LLM Council running in tmux. You never write code.
 Your complete operating manual is in your system prompt. Follow it strictly for this whole session.
-Pane IDs are in .trihelm/panes.env (Antigravity=$AGY_PANE, Codex=$CODEX_PANE).
-Habits that matter most: never edit project files; tasks go straight into the engineers' chat boxes (section 2.2); after assigning work, run bash .trihelm/break.sh and END YOUR TURN; you are woken automatically with a [break] notice (section 8.1); save tokens (section 1.6).
+Pane IDs are in .llm-council/panes.env (Antigravity=$AGY_PANE, Codex=$CODEX_PANE).
+Habits that matter most: never edit project files; tasks go straight into the engineers' chat boxes (section 2.2); after assigning work, run bash .llm-council/break.sh and END YOUR TURN; you are woken automatically with a [break] notice (section 8.1); save tokens (section 1.6).
 Do ONLY the Startup Sequence (section 3) now, then tell me the team is ready and WAIT for my task.
 EOF
 
@@ -876,7 +876,7 @@ EOF
 tmux send-keys -t "$AGY_PANE" "clear && agy --mode auto" Enter
 tmux send-keys -t "$CODEX_PANE" "clear && codex --approve-for-me" Enter
 sleep 4
-tmux send-keys -t "$CLAUDE_PANE" "clear && claude --model sonnet --effort medium --autocompact 100000 --strict-mcp-config --settings .trihelm/claude-settings.json \"\$(cat .trihelm/kickoff.txt)\" --disallowedTools Agent Task WebSearch WebFetch NotebookEdit TodoWrite --append-system-prompt \"\$(cat '$RULES_SRC')\" --allowedTools 'Bash(tmux:*)' 'Bash(source:*)' 'Bash(sleep:*)' 'Bash(agy models)' 'Bash(bash .trihelm/break.sh:*)' 'Bash(bash .trihelm/watch.sh:*)' 'Bash(cat:*)' 'Bash(git diff:*)' 'Bash(git status:*)' 'Bash(git log:*)' 'Bash(git show:*)' 'Bash(ls:*)' 'Bash(grep:*)' 'Bash(rg:*)' 'Bash(head:*)' 'Bash(tail:*)' 'Bash(wc:*)'" Enter
+tmux send-keys -t "$CLAUDE_PANE" "clear && claude --model sonnet --effort medium --autocompact 100000 --strict-mcp-config --settings .llm-council/claude-settings.json \"\$(cat .llm-council/kickoff.txt)\" --disallowedTools Agent Task WebSearch WebFetch NotebookEdit TodoWrite --append-system-prompt \"\$(cat '$RULES_SRC')\" --allowedTools 'Bash(tmux:*)' 'Bash(source:*)' 'Bash(sleep:*)' 'Bash(agy models)' 'Bash(bash .llm-council/break.sh:*)' 'Bash(bash .llm-council/watch.sh:*)' 'Bash(cat:*)' 'Bash(git diff:*)' 'Bash(git status:*)' 'Bash(git log:*)' 'Bash(git show:*)' 'Bash(ls:*)' 'Bash(grep:*)' 'Bash(rg:*)' 'Bash(head:*)' 'Bash(tail:*)' 'Bash(wc:*)'" Enter
 
 tmux select-pane -t "$CLAUDE_PANE"
 
