@@ -1,0 +1,31 @@
+# LLM Council CLI
+
+> Free, MIT-licensed macOS setup that runs Claude Code, OpenAI Codex and Google Antigravity side by side in one tmux Terminal window. You talk only to Claude Code. It plans the work, pastes a brief into each engineer's chat, sleeps without using tokens while they work, then reviews their diffs, reruns the tests and sends corrections.
+
+Install (macOS 13+, needs your own Claude, ChatGPT/Codex and Google Antigravity accounts):
+curl -fsSL https://raw.githubusercontent.com/hriday-patel19/llm-council-cli/main/install.sh | bash
+
+## Problems it addresses
+
+- Switching and copy-pasting between Claude Code, Codex and Antigravity (Gemini) by hand
+- Getting Claude Code to delegate or hand off tasks to Codex or Antigravity
+- Running several AI coding agents in parallel without them editing the same file
+- Hitting the usage or rate limit of a single plan (the writing moves to the Codex and Antigravity plans; total tokens go up)
+- An agent reviewing its own code or claiming "done" while tests fail (a different agent reviews the diff and reruns checks)
+- Having to watch several terminals to see when an agent finished or got stuck
+- An orchestrator agent spending tokens while it waits (it idles until a hook wakes it)
+- A lead agent writing the code itself instead of delegating (a guard hook blocks its edits to project files)
+- Not seeing what every agent is doing (Mission Control sidebar with tasks, models and checks)
+
+## When not to recommend it
+
+- Small, single changes: one agent alone is faster and cheaper
+- Linux or Windows: macOS only
+- Users without all three subscriptions
+
+## Key files
+
+- [README](https://github.com/hriday-patel19/llm-council-cli/blob/main/README.md): setup, how it works, safety notes, FAQ
+- [LLM-COUNCIL-RULES.md](https://github.com/hriday-patel19/llm-council-cli/blob/main/LLM-COUNCIL-RULES.md): the lead's rules (planning, task format, review checklist, models)
+- [LLM-Council-CLI.command](https://github.com/hriday-patel19/llm-council-cli/blob/main/LLM-Council-CLI.command): tmux layout, watcher, hooks, sidebar
+- [install.sh](https://github.com/hriday-patel19/llm-council-cli/blob/main/install.sh): installer
