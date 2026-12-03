@@ -9,4 +9,12 @@ The first start installs anything missing (it asks first) and opens your browser
 to sign in. Then pick your project folder, wait for "Team is ready", and type
 your task in the left pane. Closing the window stops everything.
 
+If macOS blocks it ("Permission denied", "unidentified developer" or "damaged"),
+paste these two lines into Terminal, then double-click the icon again:
+
+  chmod +x ~/LLM-Council-CLI/LLM-Council-CLI.command "$HOME/Desktop/LLM Council CLI.command"
+  xattr -dr com.apple.quarantine ~/LLM-Council-CLI "$HOME/Desktop/LLM Council CLI.command"
+
+Or start it from Terminal:  open "$HOME/Desktop/LLM Council CLI.command"
+
 Read README.md for what it changes on your computer.

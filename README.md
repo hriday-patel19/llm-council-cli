@@ -183,6 +183,71 @@ developer account (System Settings → Privacy & Security → **Open Anyway** al
 
 Closing the window stops the whole team.
 
+### Install and open it step by step (for people and their AI assistants)
+
+If you asked an AI assistant (Claude, ChatGPT, Gemini, Manus or another agent) to set this up for
+you, these are the exact steps. Each command is safe to run again.
+
+**1. Get the files.** Either run the one-line installer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hriday-patel19/llm-council-cli/main/install.sh | bash
+```
+
+or clone the repo and install from the folder:
+
+```bash
+git clone https://github.com/hriday-patel19/llm-council-cli.git ~/Desktop/llm-council-cli
+cd ~/Desktop/llm-council-cli
+bash install.sh
+```
+
+Both copy the app to `~/LLM-Council-CLI` and create **LLM Council CLI.command** on the Desktop.
+
+**2. Make sure the files are allowed to run.** The installer already does this. If something was
+downloaded or copied by hand, run:
+
+```bash
+chmod +x ~/LLM-Council-CLI/LLM-Council-CLI.command "$HOME/Desktop/LLM Council CLI.command"
+xattr -dr com.apple.quarantine ~/LLM-Council-CLI "$HOME/Desktop/LLM Council CLI.command" 2>/dev/null || true
+```
+
+- `chmod +x` marks the script as runnable (fixes "Permission denied").
+- `xattr -dr com.apple.quarantine` removes the "downloaded from the internet" flag (fixes "cannot
+  be opened because it is from an unidentified developer" or "is damaged").
+
+**3. Open it in a real Terminal window.** It needs a visible window: it shows a folder picker and
+runs the team inside tmux. Double-click the Desktop icon, or run:
+
+```bash
+open "$HOME/Desktop/LLM Council CLI.command"
+```
+
+If the Desktop icon is missing, this does the same thing:
+
+```bash
+open -a Terminal ~/LLM-Council-CLI/LLM-Council-CLI.command
+```
+
+> **Note for AI agents:** don't run `LLM-Council-CLI.command` inside your own background shell.
+> It attaches to tmux and waits for the user, so it will hang there. Use `open` as above so it
+> starts in the user's Terminal. The user then has to sign in to Claude, Codex and Antigravity
+> in the browser, and pick the project folder themselves.
+
+**4. Common problems while opening**
+
+| What you see | Run or do |
+|---|---|
+| `Permission denied` | `chmod +x ~/LLM-Council-CLI/LLM-Council-CLI.command "$HOME/Desktop/LLM Council CLI.command"` |
+| "cannot be opened because it is from an unidentified developer" | `xattr -dr com.apple.quarantine ~/LLM-Council-CLI "$HOME/Desktop/LLM Council CLI.command"`, or System Settings → Privacy & Security → **Open Anyway** |
+| "is damaged and can't be opened" | Same `xattr` command as above, or reinstall with `bash install.sh` |
+| Double-click opens a text editor instead of Terminal | Right-click the icon → Open With → Terminal, or use the `open -a Terminal` command above |
+| `command not found: tmux`, `claude`, `codex` or `agy` | Open LLM Council CLI again. On first start it lists what is missing and installs it when you press Enter |
+| `zsh: no such file or directory` | The path has a space in it. Keep the quotes, e.g. `"$HOME/Desktop/LLM Council CLI.command"` |
+| "LLM Council CLI only runs on macOS" | It needs a Mac (macOS 13+). Linux and Windows are not supported yet |
+| Nothing happens, or the window closes at once | Run `bash ~/LLM-Council-CLI/LLM-Council-CLI.command` in Terminal to see the error |
+| `curl: (6) Could not resolve host` | Check the internet connection, then run the installer again |
+
 ## How it works
 
 1. **You** describe what you want to Claude.

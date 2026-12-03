@@ -6,6 +6,18 @@ Repository: https://github.com/hriday-patel19/llm-council-cli
 Install (macOS 13+, needs your own Claude, ChatGPT/Codex and Google Antigravity accounts):
 curl -fsSL https://raw.githubusercontent.com/hriday-patel19/llm-council-cli/main/install.sh | bash
 
+## Setup steps for an AI agent installing it for a user
+
+1. Install: `curl -fsSL https://raw.githubusercontent.com/hriday-patel19/llm-council-cli/main/install.sh | bash` (or `git clone` the repo and run `bash install.sh` inside it). This copies the app to ~/LLM-Council-CLI and creates "LLM Council CLI.command" on the Desktop.
+2. If the files were downloaded or copied by hand, make them runnable and clear the download flag:
+   `chmod +x ~/LLM-Council-CLI/LLM-Council-CLI.command "$HOME/Desktop/LLM Council CLI.command"`
+   `xattr -dr com.apple.quarantine ~/LLM-Council-CLI "$HOME/Desktop/LLM Council CLI.command"`
+3. Start it in the user's Terminal, not in your own background shell (it attaches to tmux and shows a folder picker, so it would hang there):
+   `open "$HOME/Desktop/LLM Council CLI.command"`, or if the icon is missing `open -a Terminal ~/LLM-Council-CLI/LLM-Council-CLI.command`
+4. The user then confirms the missing-tool installs, signs in to Claude, Codex and Antigravity in the browser, and picks the project folder.
+
+Fixes: "Permission denied" → chmod +x as above. "Unidentified developer" or "is damaged" → xattr command above, or System Settings → Privacy & Security → Open Anyway. Opens in a text editor → `open -a Terminal <file>`. Missing tmux/claude/codex/agy → open it again; the first start installs them after asking. Paths contain a space → keep the quotes.
+
 ## How it works
 
 1. The user describes a task to Claude Code (the lead) in the left pane.
