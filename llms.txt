@@ -71,6 +71,7 @@ Babysitting and visibility:
 - A frozen or crashed agent (the lead interrupts, restarts the CLI and re-sends rules and task)
 - The same error repeating (after three, the lead diagnoses and sends a precise correction)
 - Not seeing what every agent is doing (Mission Control sidebar)
+- Copying localhost URLs into the browser by hand (dev servers and preview links in Mission Control open in the default browser on click)
 - Agents interrupting the user with small questions (they ask the lead; only real decisions reach the user)
 
 Context and control:

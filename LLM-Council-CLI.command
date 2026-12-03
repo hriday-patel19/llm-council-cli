@@ -12,6 +12,28 @@ SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 RULES_SRC="$(dirname "$SELF")/LLM-COUNCIL-RULES.md"   # the boss manual, kept in the same folder
 BANNER_H=13
 
+# ───────────────────────── open-link mode ─────────────────────────
+# Runs when you click a line in Mission Control (see the MouseDown1Pane binding
+# below). Opens the clicked link in your default browser. Only links that the
+# sidebar itself listed (in .llm-council/links) can be opened, never other text.
+if [ "${1:-}" = "--open-link" ]; then
+  exec python3 - "$2" "$3" <<'PY'
+import os, re, sys, subprocess
+line, d = sys.argv[1], sys.argv[2]
+if '↗' not in line: sys.exit()
+words = line.split('↗')[0].split()
+tok = re.sub(r'^https?://', '', words[-1].rstrip('…')) if words else ''
+if not tok: sys.exit()
+try: links = [l.strip() for l in open(os.path.join(d, '.llm-council', 'links')) if l.strip()]
+except Exception: sys.exit()
+bare = [re.sub(r'^https?://', '', u) for u in links]
+url = next((u for u, b in zip(links, bare) if b == tok), None) or next((u for u, b in zip(links, bare) if b.startswith(tok)), None)
+if not url or not re.fullmatch(r'https?://[^\s"\'<>`]+', url): sys.exit()
+subprocess.run(['open', url])
+subprocess.run(['tmux', 'display-message', 'Opening ' + url])
+PY
+fi
+
 # ───────────────────────── banner mode ─────────────────────────
 # Runs inside the small top panes: draws the name in shadowed block letters
 # (Claude Code's logo style), in that tool's colours. Nothing else.
@@ -331,6 +353,14 @@ def slow_info():
                     for m in [re.search(r':(\d{4,5}) \(LISTEN\)', ln)] if m and m.group(1) in DEV})
     cache['ports'] = ', '.join('localhost:' + p for p in ports)
 
+last_links = [None]
+def save_links(links):          # full URLs for --open-link (the sidebar may show them shortened)
+    if links == last_links[0]: return
+    last_links[0] = links
+    try:
+        with open(os.path.join(AT, 'links'), 'w') as f: f.write(''.join(u + '\n' for u in links))
+    except Exception: pass
+
 def draw():
     w, h = shutil.get_terminal_size(); w = max(12, w)
     P = panes(); sec = status_sections(); slow_info()
@@ -408,7 +438,21 @@ def draw():
     # ── server
     head('SERVER')
     srv = bullets(find(sec, 'server'))
-    if cache['ports']: item(fg(C['ok']) + '● ' + R + cut(cache['ports'], w - IN - 2))
+    links = ['http://' + p for p in cache['ports'].split(', ') if p]
+    for b in srv:                             # URLs Claude wrote under ## Server (e.g. a preview link)
+        for u in re.findall(r'https?://[^\s)\]>"\'`]+|(?:localhost|127\.0\.0\.1):\d{2,5}[^\s)\]>"\'`]*', b):
+            u = u.rstrip('.,;:')
+            u = u if u.startswith('http') else 'http://' + u
+            base = re.match(r'http://(?:localhost|127\.0\.0\.1):\d+', u)
+            if base and u != base.group(0) and base.group(0) in links: links.remove(base.group(0))   # keep the fuller URL
+            if u not in links: links.append(u)
+    links = links[:5]
+    save_links(links)
+    if links:                                 # each link on its own line; clicking it opens the browser
+        for u in links:
+            shown = re.sub(r'^https?://', '', u)
+            item(fg(C['ok']) + '● ' + R + fg(C['info']) + '\033[4m' + cut(shown, w - IN - 4) + R + fg(C['info']) + ' ↗' + R)
+        item(DIM + 'click a link to open it' + R)
     elif srv and 'not running' not in srv[0].lower(): item(fg(C['ok']) + '● ' + R + cut(srv[0], w - IN - 2))
     else: item(fg(C['idle']) + '○ not running' + R)
     # ── git
@@ -644,6 +688,11 @@ EOF
 
 tmux set -t "$SESSION" @llmcouncil_dir "$DIR"     # marks which folder this team works in
 tmux set -t "$SESSION" mouse on
+# Clicking a link (↗) in Mission Control opens it in the default browser. Clicks in
+# every other pane, and in any other tmux session, keep tmux's normal behaviour.
+tmux bind -n MouseDown1Pane if -F "#{==:#{pane_id},#{@sb}}" \
+  "run-shell -b \"bash '$SELF' --open-link #{q:mouse_line} #{q:@llmcouncil_dir}\"" \
+  "select-pane -t = ; send-keys -M"
 tmux set -t "$SESSION" default-terminal "tmux-256color"
 [ "$TC" = 1 ] && tmux set -as terminal-features ",*:RGB"
 tmux set -t "$SESSION" pane-border-lines heavy 2>/dev/null

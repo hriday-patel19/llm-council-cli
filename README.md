@@ -96,6 +96,7 @@ plan.
 | "An agent froze or crashed back to the shell." | Claude interrupts it, asks for status, and if needed restarts that CLI and re-sends its rules and task. |
 | "The same error keeps repeating." | After three repeats, Claude interrupts, diagnoses read-only and sends a precise correction naming the cause. |
 | "I can't see at a glance what each agent is doing." | Mission Control shows who is busy, every task and its state (queued, working, in review, correcting, accepted), the models in use, check results, a running dev server and anything waiting for you. |
+| "I keep copying `localhost:5173` from the terminal into my browser." | Running dev servers and preview links show in Mission Control with a ↗. Click one and it opens in your default browser. |
 | "Agents keep asking me small questions." | Engineers ask Claude, not you. Claude answers what it can and only brings you real decisions: product, design taste, accounts, keys, money or risky actions. |
 
 ### Context and long tasks
@@ -262,7 +263,8 @@ open -a Terminal ~/LLM-Council-CLI/LLM-Council-CLI.command
 6. **Claude reports** what was done, what was checked, and what was not.
 
 Mission Control, the right column, shows live state, the task board, models, check results and any
-question waiting for you.
+question waiting for you. Any running dev server (for example `localhost:5173`) and preview link appears there
+with a ↗: click it to open it in your default browser.
 
 ## Why three agents instead of one?
 
@@ -308,6 +310,9 @@ Read this before running it.
 - Claude's Edit and Write tools are blocked outside `.llm-council/`. Shell commands that change files are
   forbidden by its rules but **not** technically blocked.
 - Claude is pre-allowed to run tmux and a few read-only commands. Others still ask you.
+- It sets a tmux mouse binding so clicks on Mission Control links open your browser. Clicks
+  everywhere else, and in your other tmux sessions, behave as normal. Only links the sidebar listed
+  itself can be opened.
 - A `.llm-council/` folder is created in your project and rebuilt at every start.
 - The installer copies the app to `~/LLM-Council-CLI` and adds an icon to your Desktop.
 

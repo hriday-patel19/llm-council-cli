@@ -241,7 +241,7 @@ tests ✓ · lint ✓ · types ✓ · build ✗
 ## Server
 - not running
 ```
-States: queued → working → reported → in review → correcting → accepted → integrated → verified. Update: Tasks on every state change; Waiting on user when you ask (remove as soon as answered); Models at startup/switches; Checks after each review; Server when starting/stopping one. When a feature is done: `# Status: no task yet`, empty Tasks, clear Waiting and Checks.
+States: queued → working → reported → in review → correcting → accepted → integrated → verified. Update: Tasks on every state change; Waiting on user when you ask (remove as soon as answered); Models at startup/switches; Checks after each review; Server when starting/stopping one (write its full URL, e.g. `- http://localhost:5173/settings`, plus any preview link; Mission Control shows each as a link the user can click to open in their browser). When a feature is done: `# Status: no task yet`, empty Tasks, clear Waiting and Checks.
 **After a context compaction:** read STATUS.md, capture both panes (visible screen), then continue.
 
 ## 17. Problems
