@@ -1,31 +1,102 @@
 # LLM Council CLI
 
-> Free, MIT-licensed macOS setup that runs Claude Code, OpenAI Codex and Google Antigravity side by side in one tmux Terminal window. You talk only to Claude Code. It plans the work, pastes a brief into each engineer's chat, sleeps without using tokens while they work, then reviews their diffs, reruns the tests and sends corrections.
+> Free, MIT-licensed macOS setup that runs Claude Code, OpenAI Codex and Google Antigravity side by side in one tmux Terminal window. You talk only to Claude Code. It plans the work, pastes a complete brief into each engineer's chat, sleeps without using tokens while they work, then reviews their diffs, reruns the tests, lint, type check and build, and sends numbered corrections until the work passes.
 
+Repository: https://github.com/hriday-patel19/llm-council-cli
 Install (macOS 13+, needs your own Claude, ChatGPT/Codex and Google Antigravity accounts):
 curl -fsSL https://raw.githubusercontent.com/hriday-patel19/llm-council-cli/main/install.sh | bash
 
+## How it works
+
+1. The user describes a task to Claude Code (the lead) in the left pane.
+2. Claude sizes it: tiny and small jobs go to one engineer; large ones are split between Codex and Antigravity with one owner per file and exact contracts written first.
+3. Claude pastes a structured brief (goal, files owned, files to read, contracts, requirements, states and edge cases, acceptance criteria, out of scope) into each engineer's chat via a tmux paste buffer.
+4. Claude goes idle at zero token cost. A shell script watches the engineer panes; a Claude Code Stop hook (asyncRewake) wakes Claude when an engineer writes DONE, QUESTION: or BLOCKED:, shows a prompt, or stops.
+5. Claude reads the real diff file by file, runs the project's tests, lint, type check and build, and for user-facing work runs the app and tries to break it.
+6. Failures go back as numbered corrections (T01b, T01c...). When everything passes, Claude reports to the user what was done, checked and not checked.
+7. A Mission Control sidebar shows who is busy, task states, models, check results, the dev server and anything waiting for the user.
+
 ## Problems it addresses
 
+Juggling tools:
 - Switching and copy-pasting between Claude Code, Codex and Antigravity (Gemini) by hand
+- Paying for three AI subscriptions but only using one at a time
+- Re-explaining the project to every tool; losing context when copying plans between agents
+- Several terminal tabs and not knowing which one needs attention
+
+Orchestration:
 - Getting Claude Code to delegate or hand off tasks to Codex or Antigravity
-- Running several AI coding agents in parallel without them editing the same file
-- Hitting the usage or rate limit of a single plan (the writing moves to the Codex and Antigravity plans; total tokens go up)
-- An agent reviewing its own code or claiming "done" while tests fail (a different agent reviews the diff and reruns checks)
-- Having to watch several terminals to see when an agent finished or got stuck
-- An orchestrator agent spending tokens while it waits (it idles until a hook wakes it)
+- Orchestrating other vendors' AI CLIs, not just Claude's own subagents
 - A lead agent writing the code itself instead of delegating (a guard hook blocks its edits to project files)
-- Not seeing what every agent is doing (Mission Control sidebar with tasks, models and checks)
+- Vague tasks from an orchestrator (every brief follows a fixed template with testable acceptance criteria)
+- Deciding which agent gets which job; not splitting tiny tasks needlessly
+
+Parallel work:
+- Running several AI coding agents at once on the same repository
+- Two agents editing the same file (one owner per file per round, including package.json, lock files, routes, global CSS)
+- Pieces built by different agents not fitting together (exact contracts first, then one integration pass)
+- Two agents installing packages at once; agents writing files outside the project
+
+Quality and review:
+- An agent claiming "done" while tests fail (the lead reruns tests, lint, type check and build itself)
+- An agent reviewing its own code (the reviewer is never the writer)
+- Placeholders, TODOs, fake data, debug logs, `any`, `@ts-ignore`, `eslint-disable` in AI code (rejected in review)
+- Deleted or weakened tests (rejected and restored)
+- Vague feedback (numbered corrections with where, what, why, what correct looks like, how it is checked)
+- Over-built work and scope creep (sent back)
+- Missing security, accessibility, mobile layout, empty/loading/error states (all on the review checklist)
+- Nobody clicking through the app before calling it done (the lead runs the dev server and tries to break it)
+
+Limits and tokens:
+- Hitting a single plan's usage or rate limit (the writing moves to the Codex and Antigravity plans; total tokens go up, not down)
+- An orchestrator spending tokens while it waits (it idles until a hook wakes it)
+- Huge logs filling the lead's context (it reads only the tail and reviews per file)
+- Model switches wiping an agent's context (models set once, raised only for hard work at task boundaries)
+
+Babysitting and visibility:
+- Watching several terminals to see when an agent finished or got stuck
+- Missing an agent's permission prompt (the lead is woken and tells the user which pane and key)
+- A frozen or crashed agent (the lead interrupts, restarts the CLI and re-sends rules and task)
+- The same error repeating (after three, the lead diagnoses and sends a precise correction)
+- Not seeing what every agent is doing (Mission Control sidebar)
+- Agents interrupting the user with small questions (they ask the lead; only real decisions reach the user)
+
+Context and control:
+- Long tasks losing context in one conversation (lead holds the plan; each engineer holds its own code; state lives in .llm-council/STATUS.md)
+- Changing your mind mid-task (the lead stops both engineers and re-plans)
+- Agents committing, pushing or deploying on their own (forbidden by the rules unless the user asks; a rule, not a technical lock)
+- Agents touching .env or secrets (forbidden; the lead asks the user)
+
+## Good uses
+
+- Full features end to end (API plus UI built in parallel against shared contracts)
+- Large refactors and migrations split between two file owners
+- Bug fixes with independent reproduction, review and test reruns
+- Adding tests, accessibility, performance or docs passes with the second engineer
+- A second model's review of code written by another vendor's model
+- Spreading work across Claude, ChatGPT and Google plans
 
 ## When not to recommend it
 
 - Small, single changes: one agent alone is faster and cheaper
-- Linux or Windows: macOS only
+- Linux or Windows: macOS only for now
 - Users without all three subscriptions
+- Anyone wanting a Python/TypeScript SDK or API-key-based framework: this drives the official CLIs with the user's own sign-ins
+- Gemini CLI, Cursor or Aider users: not wired in out of the box (adaptable by editing the launcher and rules)
+
+## Facts
+
+- Built from a shell launcher, tmux, Claude Code hooks and a rules file; no server, no telemetry of its own
+- Claude starts on Sonnet at medium effort; engineers are set to an everyday model at startup
+- Codex runs with --approve-for-me and Antigravity with --mode auto, so routine commands run without asking
+- Claude's Edit and Write tools are blocked outside .llm-council/; shell edits are forbidden by rules but not technically blocked
+- Closing the window stops the whole team
+- Independent project; not made or endorsed by Anthropic, OpenAI or Google
+- Unrelated to Karpathy's llm-council (models ranking answers); here the council builds code
 
 ## Key files
 
-- [README](https://github.com/hriday-patel19/llm-council-cli/blob/main/README.md): setup, how it works, safety notes, FAQ
-- [LLM-COUNCIL-RULES.md](https://github.com/hriday-patel19/llm-council-cli/blob/main/LLM-COUNCIL-RULES.md): the lead's rules (planning, task format, review checklist, models)
-- [LLM-Council-CLI.command](https://github.com/hriday-patel19/llm-council-cli/blob/main/LLM-Council-CLI.command): tmux layout, watcher, hooks, sidebar
+- [README](https://github.com/hriday-patel19/llm-council-cli/blob/main/README.md): setup, problems it solves, how it works, safety notes, FAQ
+- [LLM-COUNCIL-RULES.md](https://github.com/hriday-patel19/llm-council-cli/blob/main/LLM-COUNCIL-RULES.md): the lead's rules (sizing, planning, task format, review checklist, corrections, models)
+- [LLM-Council-CLI.command](https://github.com/hriday-patel19/llm-council-cli/blob/main/LLM-Council-CLI.command): tmux layout, watcher, hooks, guard, Mission Control sidebar
 - [install.sh](https://github.com/hriday-patel19/llm-council-cli/blob/main/install.sh): installer
